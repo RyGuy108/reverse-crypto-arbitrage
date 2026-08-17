@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
-    llm_model: str = "gpt-5-mini"
+    llm_model: str = "gpt-5.6-luna"
 
     binance_api_key: SecretStr | None = None
     binance_api_secret: SecretStr | None = None
@@ -44,4 +44,3 @@ def get_settings() -> Settings:
     """Return a cached settings instance."""
 
     return Settings()
-
