@@ -6,8 +6,10 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+import uvicorn
 
 from reverse_crypto.config import get_settings
+from reverse_crypto.domain import CandleInterval, MarketSymbol, Venue
 from reverse_crypto.ingestion import (
     BinanceAnnouncementCollector,
     CoinbaseBlogCollector,
@@ -16,6 +18,13 @@ from reverse_crypto.ingestion import (
 )
 from reverse_crypto.ingestion.collectors import AnnouncementCollector
 from reverse_crypto.logging import configure_logging
+from reverse_crypto.market import (
+    BinanceMarketData,
+    CoinbaseMarketData,
+    KrakenMarketData,
+    MarketDataAdapter,
+    MarketDataService,
+)
 from reverse_crypto.parsing import (
     EventExtractionEvaluator,
     HybridEventParser,
@@ -152,6 +161,76 @@ def evaluate_rules(
         return report.model_dump_json(indent=2)
 
     typer.echo(asyncio.run(run()))
+
+
+def _market_adapters() -> dict[Venue, MarketDataAdapter]:
+    return {
+        Venue.BINANCE: BinanceMarketData(),
+        Venue.COINBASE: CoinbaseMarketData(),
+        Venue.KRAKEN: KrakenMarketData(),
+    }
+
+
+@app.command("market-snapshot")
+def market_snapshot(
+    venue: Venue,
+    base: str,
+    quote: str = "USD",
+    depth: Annotated[int, typer.Option(min=1, max=500)] = 20,
+) -> None:
+    """Fetch, normalize, persist, and display one public order book."""
+
+    async def run() -> str:
+        database = _database()
+        try:
+            await database.create_schema()
+            service = MarketDataService(database, _market_adapters())
+            snapshot = await service.refresh_order_book(
+                venue, MarketSymbol(base=base, quote=quote), depth=depth
+            )
+            return snapshot.model_dump_json(indent=2)
+        finally:
+            await database.close()
+
+    typer.echo(asyncio.run(run()))
+
+
+@app.command("backfill-candles")
+def backfill_candles(
+    venue: Venue,
+    base: str,
+    quote: str = "USD",
+    interval: CandleInterval = CandleInterval.ONE_HOUR,
+    limit: Annotated[int, typer.Option(min=1, max=1_000)] = 300,
+) -> None:
+    """Fetch and persist public historical candles."""
+
+    async def run() -> int:
+        database = _database()
+        try:
+            await database.create_schema()
+            service = MarketDataService(database, _market_adapters())
+            candles = await service.refresh_candles(
+                venue,
+                MarketSymbol(base=base, quote=quote),
+                interval,
+                limit=limit,
+            )
+            return len(candles)
+        finally:
+            await database.close()
+
+    typer.echo(f"Stored {asyncio.run(run())} candles.")
+
+
+@app.command("serve")
+def serve(
+    host: str = "127.0.0.1",
+    port: Annotated[int, typer.Option(min=1, max=65_535)] = 8_000,
+) -> None:
+    """Run the local research API."""
+
+    uvicorn.run("reverse_crypto.api:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

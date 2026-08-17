@@ -38,6 +38,16 @@ class MarketDataRepository:
 
     async def save_candles(self, candles: list[Candle]) -> list[Candle]:
         for candle in candles:
+            exists = await self.session.scalar(
+                select(CandleRecord.id).where(
+                    CandleRecord.venue == candle.venue,
+                    CandleRecord.symbol == candle.symbol.canonical,
+                    CandleRecord.interval == candle.interval,
+                    CandleRecord.opened_at == candle.opened_at,
+                )
+            )
+            if exists:
+                continue
             self.session.add(
                 CandleRecord(
                     id=str(candle.id),
