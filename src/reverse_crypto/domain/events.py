@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
-SYMBOL_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9._-]{1,19}$")
+SYMBOL_PATTERN = re.compile(r"^[A-Z0-9](?:[A-Z0-9._-]{0,18}[A-Z0-9])$")
 AssetSymbol = Annotated[str, Field(min_length=2, max_length=20)]
 
 
@@ -149,4 +149,3 @@ class AssetEvent(BaseModel):
             )
         )
         return hashlib.sha256(identity.encode()).hexdigest()
-
