@@ -3,9 +3,9 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Reverse Crypto Arbitrage is an event-driven crypto research and market-data platform. It discovers token migrations, swaps, redenominations, and other asset-conversion events; converts announcements into validated structured data; and observes public markets around those events across multiple exchanges.
+This project is an event-driven crypto research and market-data platform. It discovers token migrations, swaps, redenominations, and other asset-conversion events; converts announcements into validated structured data; and observes public markets around those events across multiple exchanges.
 
-The current release is a **read-only research system**. It does not place orders, move funds, or require exchange account credentials.
+The current release is a **read-only research system**. It does not place orders, move funds, or require exchange account credentials. Compared to reverse stock arbitrage, this is more of an experimental idea. I was inspired to start this project after seeing some of my friends develop a reverse stock arbitrage platform actually. 
 
 ## What it does
 
