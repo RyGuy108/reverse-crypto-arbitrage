@@ -110,12 +110,14 @@ class RssAnnouncementCollector(AnnouncementCollector):
             published_at = self._parse_rss_date(item.findtext("pubDate"))
             if title and link:
                 candidates.append(
-                    AnnouncementCandidate(
-                        source=self.source,
-                        url=link,
-                        title=title,
-                        summary=strip_html(summary),
-                        published_at=published_at,
+                    AnnouncementCandidate.model_validate(
+                        {
+                            "source": self.source,
+                            "url": link,
+                            "title": title,
+                            "summary": strip_html(summary),
+                            "published_at": published_at,
+                        }
                     )
                 )
 
@@ -128,12 +130,14 @@ class RssAnnouncementCollector(AnnouncementCollector):
             published_at = self._parse_iso_date(entry.findtext(f"{atom}published"))
             if title and link:
                 candidates.append(
-                    AnnouncementCandidate(
-                        source=self.source,
-                        url=link,
-                        title=title,
-                        summary=strip_html(summary),
-                        published_at=published_at,
+                    AnnouncementCandidate.model_validate(
+                        {
+                            "source": self.source,
+                            "url": link,
+                            "title": title,
+                            "summary": strip_html(summary),
+                            "published_at": published_at,
+                        }
                     )
                 )
         return candidates

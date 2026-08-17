@@ -66,13 +66,15 @@ class SourceDocument(BaseModel):
         published_at: datetime | None = None,
     ) -> SourceDocument:
         normalized = " ".join(raw_text.split())
-        return cls(
-            source=source,
-            url=url,
-            title=title.strip(),
-            published_at=published_at,
-            raw_text=raw_text,
-            content_hash=hashlib.sha256(normalized.encode()).hexdigest(),
+        return cls.model_validate(
+            {
+                "source": source,
+                "url": url,
+                "title": title.strip(),
+                "published_at": published_at,
+                "raw_text": raw_text,
+                "content_hash": hashlib.sha256(normalized.encode()).hexdigest(),
+            }
         )
 
 

@@ -138,12 +138,17 @@ class OpenAIEventParser:
                 ],
             )
 
+        event_type = extraction.event_type
+        old_asset = extraction.old_asset
+        new_asset = extraction.new_asset
+        old_amount = extraction.old_amount
+        new_amount = extraction.new_amount
         required = {
-            "event_type": extraction.event_type,
-            "old_asset": extraction.old_asset,
-            "new_asset": extraction.new_asset,
-            "old_amount": extraction.old_amount,
-            "new_amount": extraction.new_amount,
+            "event_type": event_type,
+            "old_asset": old_asset,
+            "new_asset": new_asset,
+            "old_amount": old_amount,
+            "new_amount": new_amount,
         }
         missing = [name for name, value in required.items() if value is None]
         if missing:
@@ -159,12 +164,17 @@ class OpenAIEventParser:
                 ],
             )
 
+        assert event_type is not None
+        assert old_asset is not None
+        assert new_asset is not None
+        assert old_amount is not None
+        assert new_amount is not None
         try:
             terms = ConversionTerms(
-                old_asset=extraction.old_asset,
-                new_asset=extraction.new_asset,
-                old_amount=Decimal(extraction.old_amount or ""),
-                new_amount=Decimal(extraction.new_amount or ""),
+                old_asset=old_asset,
+                new_asset=new_asset,
+                old_amount=Decimal(old_amount),
+                new_amount=Decimal(new_amount),
                 effective_at=extraction.effective_at,
                 snapshot_at=extraction.snapshot_at,
                 conversion_deadline_at=extraction.conversion_deadline_at,
@@ -185,7 +195,7 @@ class OpenAIEventParser:
             )
 
         event = AssetEvent(
-            event_type=extraction.event_type,
+            event_type=event_type,
             terms=terms,
             source_document_ids={document.id},
             evidence=[
@@ -208,4 +218,3 @@ class OpenAIEventParser:
                 if content.get("type") == "output_text":
                     return str(content["text"])
         raise LLMProviderError("Responses payload did not include output text")
-

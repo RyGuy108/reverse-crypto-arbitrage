@@ -62,6 +62,14 @@ class EventRepository:
         await self.session.flush()
         return event
 
+    async def list_documents(self, *, limit: int = 1_000) -> list[SourceDocument]:
+        records = await self.session.scalars(
+            select(SourceDocumentRecord)
+            .order_by(SourceDocumentRecord.published_at.desc())
+            .limit(limit)
+        )
+        return [self._document_from_record(record) for record in records]
+
     async def get_event(self, event_id: UUID) -> AssetEvent | None:
         record = await self.session.get(AssetEventRecord, str(event_id))
         return self._event_from_record(record) if record else None
